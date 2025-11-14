@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="id">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Underworld - Sisi Lain</title>
+      <link href="https://fonts.googleapis.com/css2?family=Monoton&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+      <style>
+         /* Styling Dasar */
+         :root {
+         --dark-color: #101010;
+         --accent-color: #00ff9d; /* Neon Hijau/Sian */
+         --text-color: #e0e0e0;
+         --under-color: #5d00a1; /* Ungu Gelap */
+         --glitch-color1: #ff005d;
+         --glitch-color2: #005dff;
+         }
+         body {
+         background-color: var(--dark-color);
+         color: var(--text-color);
+         font-family: 'Roboto', sans-serif;
+         margin: 0;
+         padding: 0;
+         overflow-x: hidden;
+         line-height: 1.6;
+         }
+         a {
+         color: var(--accent-color);
+         text-decoration: none;
+         transition: color 0.3s ease;
+         }
+         a:hover {
+         color: var(--under-color);
+         }
+         /* Header dan Navigasi */
+         header {
+         display: flex;
+         justify-content: space-between;
+         align-items: center;
+         padding: 20px 40px;
+         background-color: rgba(0, 0, 0, 0.5);
+         position: fixed;
+         width: 100%;
+         box-sizing: border-box;
+         z-index: 100;
+         }
+         .logo a {
+         font-family: 'Monoton', cursive;
+         font-size: 1.8em;
+         color: var(--accent-color);
+         text-shadow: 0 0 5px var(--accent-color);
+         }
+         /* Tombol Tiga Titik */
+         .nav-toggle {
+         display: flex;
+         flex-direction: column;
+         gap: 4px;
+         cursor: pointer;
+         padding: 10px;
+         transition: all 0.3s;
+         }
+         .dot {
+         width: 6px;
+         height: 6px;
+         background-color: var(--text-color);
+         border-radius: 50%;
+         transition: background-color 0.3s, transform 0.3s;
+         }
+         .nav-toggle.is-active .dot:nth-child(1) { transform: translateY(10px) rotate(45deg); }
+         .nav-toggle.is-active .dot:nth-child(2) { opacity: 0; }
+         .nav-toggle.is-active .dot:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
+         /* Menu Navigasi Utama */
+         .main-nav {
+         position: fixed;
+         top: 0;
+         right: -300px; /* Sembunyikan di luar layar */
+         width: 280px;
+         height: 100%;
+         background-color: var(--dark-color);
+         box-shadow: -5px 0 15px rgba(0, 0, 0, 0.5);
+         transition: right 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Animasi Elastis */
+         padding-top: 80px;
+         z-index: 99;
+         border-left: 2px solid var(--accent-color);
+         }
+         .main-nav.open {
+         right: 0;
+         }
+         .main-nav ul {
+         list-style: none;
+         padding: 0;
+         margin: 0;
+         }
+         .main-nav ul li a {
+         display: block;
+         padding: 15px 30px;
+         color: var(--text-color);
+         font-size: 1.2em;
+         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+         }
+         .main-nav ul li a:hover {
+         background-color: var(--under-color);
+         color: white;
+         box-shadow: inset 0 0 10px var(--accent-color);
+         }
+         /* Submenu Kategori */
+         .submenu {
+         list-style: none;
+         padding: 0;
+         margin: 0;
+         max-height: 0;
+         overflow: hidden;
+         transition: max-height 0.4s ease-in-out;
+         background-color: rgba(0, 0, 0, 0.3);
+         }
+         .has-submenu:hover .submenu {
+         max-height: 300px; 
+         }
+         .submenu li a {
+         padding-left: 50px !important;
+         font-size: 1em !important;
+         }
+         /* Efek Loading (Loading Bar) */
+         .loading-bar {
+         position: absolute;
+         top: 0;
+         left: 0;
+         width: 0%;
+         height: 3px;
+         background-color: var(--glitch-color1);
+         transition: width 0.3s ease-in-out;
+         }
+         .main-nav.loading .loading-bar {
+         width: 100%;
+         transition: width 1s linear; 
+         }
+         /* Tombol Pencarian */
+         .search-btn {
+         background-color: transparent;
+         border: 2px solid var(--accent-color);
+         color: var(--accent-color);
+         padding: 10px 20px;
+         font-size: 1.2em;
+         cursor: pointer;
+         font-weight: bold;
+         box-shadow: 0 0 10px var(--accent-color);
+         transition: all 0.3s;
+         }
+         .search-btn:hover {
+         background-color: var(--accent-color);
+         color: var(--dark-color);
+         box-shadow: 0 0 20px var(--accent-color);
+         }
+         /* Overlay Pencarian */
+         .search-overlay {
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background-color: rgba(0, 0, 0, 0.95);
+         display: none; 
+         justify-content: center;
+         align-items: center;
+         z-index: 1000;
+         backdrop-filter: blur(5px);
+         opacity: 0;
+         transition: opacity 0.4s ease;
+         }
+         .search-overlay.active {
+         display: flex;
+         opacity: 1;
+         }
+         .search-content {
+         background-color: var(--dark-color);
+         border: 3px solid var(--accent-color);
+         padding: 40px;
+         width: 80%;
+         max-width: 600px;
+         position: relative;
+         animation: fadeInScale 0.5s ease-out;
+         }
+         .close-btn {
+         position: absolute;
+         top: 10px;
+         right: 20px;
+         font-size: 30px;
+         cursor: pointer;
+         color: var(--text-color);
+         }
+         /* Form Pencarian */
+         #searchForm input[type="text"],
+         #searchForm select {
+         width: 100%;
+         padding: 10px;
+         margin-bottom: 15px;
+         background-color: #222;
+         border: 1px solid var(--under-color);
+         color: var(--text-color);
+         box-sizing: border-box;
+         }
+         .filter-group label {
+         display: block;
+         margin-bottom: 5px;
+         color: var(--accent-color);
+         font-weight: bold;
+         }
+         .submit-search-btn {
+         width: 100%;
+         padding: 15px;
+         background-color: var(--under-color);
+         color: white;
+         border: none;
+         font-size: 1.2em;
+         cursor: pointer;
+         transition: background-color 0.3s, transform 0.2s;
+         }
+         .submit-search-btn:hover {
+         background-color: var(--accent-color);
+         color: var(--dark-color);
+         transform: translateY(-2px);
+         }
+         /* Konten Utama Styling */
+         .main-content {
+         padding: 150px 40px 40px; 
+         max-width: 900px;
+         margin: 0 auto;
+         min-height: 100vh;
+         }
+         .page-section {
+         padding: 40px 0;
+         animation: slideIn 0.5s ease-out;
+         }
+         @keyframes slideIn {
+         from { opacity: 0; transform: translateY(20px); }
+         to { opacity: 1; transform: translateY(0); }
+         }
+         @keyframes fadeInScale {
+         from {
+         opacity: 0;
+         transform: scale(0.8);
+         }
+         to {
+         opacity: 1;
+         transform: scale(1);
+         }
+         }
+         h1, h2 {
+         color: var(--accent-color);
+         border-bottom: 1px dashed var(--under-color);
+         padding-bottom: 10px;
+         }
+         /* Home Page Specific */
+         .home-page {
+         text-align: center;
+         }
+         .home-page .main-title {
+         font-family: 'Monoton', cursive;
+         font-size: 5em;
+         color: white;
+         text-shadow: 0 0 20px var(--accent-color), 0 0 50px var(--under-color);
+         margin-bottom: 0;
+         animation: pulseGlow 5s infinite alternate;
+         }
+         .home-page .subtitle {
+         font-size: 1.5em;
+         color: var(--accent-color);
+         margin-top: 5px;
+         }
+         .home-page .description-section {
+         background-color: rgba(255, 255, 255, 0.05);
+         padding: 30px;
+         margin-top: 50px;
+         border: 1px solid var(--under-color);
+         box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+         }
+         .glitch-effect {
+         font-family: 'Monoton', cursive;
+         font-size: 4em;
+         color: white;
+         position: relative;
+         margin: 80px 0;
+         animation: glitch 1s infinite alternate;
+         }
+         @keyframes glitch {
+         0% { text-shadow: 0.05em 0 0 var(--glitch-color1), -0.05em -0.025em 0 var(--glitch-color2); }
+         14% { text-shadow: -0.05em -0.025em 0 var(--glitch-color1), 0.025em 0.05em 0 var(--glitch-color2); }
+         28% { text-shadow: -0.025em 0.05em 0 var(--glitch-color1), 0.05em 0 0 var(--glitch-color2); }
+         42% { text-shadow: 0.05em 0.025em 0 var(--glitch-color1), -0.025em 0.025em 0 var(--glitch-color2); }
+         56% { text-shadow: -0.05em 0 0 var(--glitch-color1), 0.05em -0.025em 0 var(--glitch-color2); }
+         70% { text-shadow: 0.025em 0.05em 0 var(--glitch-color1), -0.05em 0 0 var(--glitch-color2); }
+         84% { text-shadow: 0.05em -0.025em 0 var(--glitch-color1), -0.025em 0.05em 0 var(--glitch-color2); }
+         100% { text-shadow: -0.025em 0.05em 0 var(--glitch-color1), -0.05em -0.025em 0 var(--glitch-color2); }
+         }
+         @keyframes pulseGlow {
+         0% { box-shadow: 0 0 10px rgba(0, 255, 157, 0.5); }
+         50% { box-shadow: 0 0 20px rgba(0, 255, 157, 1); }
+         100% { box-shadow: 0 0 10px rgba(0, 255, 157, 0.5); }
+         }
+         /* Search Results Styling */
+         .results-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+         gap: 20px;
+         margin-top: 30px;
+         }
+         .search-result-card {
+         background-color: rgba(255, 255, 255, 0.05);
+         border: 2px solid var(--under-color);
+         padding: 15px;
+         text-align: center;
+         cursor: pointer;
+         transition: all 0.3s ease;
+         box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+         position: relative;
+         }
+         .search-result-card:hover {
+         border-color: var(--accent-color);
+         box-shadow: 0 0 20px var(--accent-color);
+         transform: translateY(-5px);
+         }
+         .search-result-card img {
+         max-width: 100%;
+         height: auto;
+         margin-bottom: 10px;
+         border: 1px solid rgba(255, 255, 255, 0.1);
+         }
+         .search-result-card h4 {
+         color: var(--accent-color);
+         margin: 0;
+         font-size: 1.2em;
+         }
+         /* Detail Overlay */
+         .detail-overlay {
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background-color: rgba(0, 0, 0, 0.98);
+         display: none;
+         justify-content: center;
+         align-items: center;
+         z-index: 2000;
+         opacity: 0;
+         transition: opacity 0.4s ease;
+         backdrop-filter: blur(8px);
+         }
+         .detail-overlay.active {
+         display: flex;
+         opacity: 1;
+         }
+         .detail-content {
+         background-color: var(--dark-color);
+         border: 3px solid var(--accent-color);
+         padding: 30px;
+         max-width: 800px;
+         max-height: 90vh; /* Batasi tinggi untuk scroll */
+         overflow-y: auto; /* Aktifkan scroll jika konten terlalu panjang */
+         position: relative;
+         animation: fadeInScale 0.5s ease-out;
+         }
+         .detail-content h3 {
+         color: var(--accent-color);
+         margin-top: 0;
+         border-bottom: 1px dashed var(--under-color);
+         padding-bottom: 10px;
+         }
+         .detail-content img {
+         float: left;
+         margin-right: 20px;
+         margin-bottom: 15px;
+         max-width: 200px;
+         height: auto;
+         border: 1px solid rgba(255, 255, 255, 0.2);
+         }
+         .detail-content p {
+         margin-bottom: 10px;
+         text-align: justify;
+         }
+         .detail-content ul {
+         list-style-type: '👻 '; /* Custom bullet point */
+         padding-left: 20px;
+         margin-bottom: 10px;
+         }
+         .detail-content li {
+         margin-bottom: 5px;
+         }
+         .detail-content strong {
+         color: var(--accent-color);
+         }
+      </style>
+   </head>
+   <body>
+      <header>
+         <div class="logo"><a href="#" data-page="home">UNDERWORLD</a></div>
+         <div class="search-container">
+            <button id="searchButton" class="search-btn">🔍 SEARCH</button>
+         </div>
+         <div class="nav-toggle" id="navToggle">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+         </div>
+         <nav class="main-nav" id="mainNav">
+            <div class="loading-bar" id="loadingBar"></div>
+            <ul>
+               <li><a href="#" data-page="home">Home</a></li>
+               <li><a href="#" data-page="about">About</a></li>
+               <li class="has-submenu">
+                  <a href="#">Category ▼</a>
+                  <ul class="submenu">
+                     <li><a href="#" data-category="Informasi Gelap">Informasi Gelap</a></li>
+                     <li><a href="#" data-category="Tak Pernah Ditemukan">Tak Pernah Ditemukan</a></li>
+                     <li><a href="#" data-category="Keanehan">Keanehan</a></li>
+                     <li><a href="#" data-category="Konspirasi">Konspirasi</a></li>
+                     <li><a href="#" data-category="Paranormal">Paranormal</a></li>
+                     <li><a href="#" data-category="Sejarah Alternatif">Sejarah Alternatif</a></li>
+                     <li><a href="#" data-category="Teknologi Terlarang">Teknologi Terlarang</a></li>
+                  </ul>
+               </li>
+               <li><a href="#" data-page="feedback">Feedback</a></li>
+            </ul>
+         </nav>
+      </header>
+      <div class="search-overlay" id="searchOverlay">
+         <div class="search-content">
+            <span class="close-btn" id="closeSearch">&times;</span>
+            <h2>Temukan yang Tersembunyi</h2>
+            <form id="searchForm">
+               <input type="text" id="searchText" placeholder="Cari Nama Informasi..." required>
+               <div class="filter-group">
+                  <label for="categoryFilter">Kategori:</label>
+                  <select id="categoryFilter">
+                     <option value="">Semua</option>
+                     <option value="Informasi Gelap">Informasi Gelap</option>
+                     <option value="Tak Pernah Ditemukan">Tak Pernah Ditemukan</option>
+                     <option value="Keanehan">Keanehan</option>
+                     <option value="Konspirasi">Konspirasi</option>
+                     <option value="Paranormal">Paranormal</option>
+                     <option value="Sejarah Alternatif">Sejarah Alternatif</option>
+                     <option value="Teknologi Terlarang">Teknologi Terlarang</option>
+                  </select>
+               </div>
+               <div class="filter-group">
+                  <label for="genreFilter">Genre:</label>
+                  <input type="text" id="genreFilter" placeholder="Horor, Sci-Fi, Fantasi, Kriminal...">
+               </div>
+               <div class="filter-group">
+                  <label for="tagFilter">Tag:</label>
+                  <input type="text" id="tagFilter" placeholder="Pembunuh, Colombia, 1948, Alien...">
+               </div>
+               <button type="submit" class="submit-search-btn">CARI</button>
+            </form>
+         </div>
+      </div>
+      <div class="detail-overlay" id="detailOverlay">
+         <div class="detail-content" id="detailContent">
+            <span class="close-btn" id="closeDetail">&times;</span>
+         </div>
+      </div>
+      <main id="mainContent" class="main-content">
+      </main>
+      <script>
+         document.addEventListener('DOMContentLoaded', () => {
+             const mainContent = document.getElementById('mainContent');
+             const navToggle = document.getElementById('navToggle');
+             const mainNav = document.getElementById('mainNav');
+             const searchButton = document.getElementById('searchButton');
+             const searchOverlay = document.getElementById('searchOverlay');
+             const closeSearch = document.getElementById('closeSearch');
+             const searchForm = document.getElementById('searchForm');
+             const loadingBar = document.getElementById('loadingBar');
+             const detailOverlay = document.getElementById('detailOverlay');
+             const detailContent = document.getElementById('detailContent');
+             const closeDetail = document.getElementById('closeDetail');
+         
+             // --- DATA UTAMA UNDERWORLD ---
+             const dataUnderworld = [
+                 {
+                     id: 'pedro-lopez',
+                     name: 'PEDRO ALONSO LÓPEZ – “THE MONSTER OF THE ANDES”',
+                     image: 'https://upload.wikimedia.org/wikipedia/ru/thumb/4/44/%D0%9F%D0%B5%D0%B4%D1%80%D0%BE_%D0%90%D0%BB%D0%BE%D0%BD%D1%81%D0%BE_%D0%9B%D0%BE%D0%BF%D0%B5%D1%81.jpg/330px-%D0%9F%D0%B5%D0%B4%D1%80%D0%BE_%D0%90%D0%BB%D0%BE%D0%BD%D1%81%D0%BE_%D0%9B%D0%BE%D0%BF%D0%B5%D1%81.jpg', 
+                     category: 'Informasi Gelap',
+                     genres: ['Kriminal', 'Biografi', 'Sejarah'],
+                     tags: ['Pembunuh', 'Colombia', '1948', 'Peru', 'Ekuador', 'Kriminalitas'],
+                     description: `
+                         <img src="https://upload.wikimedia.org/wikipedia/ru/thumb/4/44/%D0%9F%D0%B5%D0%B4%D1%80%D0%BE_%D0%90%D0%BB%D0%BE%D0%BD%D1%81%D0%BE_%D0%9B%D0%BE%D0%BF%D0%B5%D1%81.jpg/330px-%D0%9F%D0%B5%D0%B4%D1%80%D0%BE_%D0%90%D0%BB%D0%BE%D0%BD%D1%81%D0%BE_%D0%9B%D0%BE%D0%BF%D0%B5%D1%81.jpg" alt="Pedro Alonso López" style="width: 150px; float: left; margin-right: 20px;">
+                         <h3>PEDRO ALONSO LÓPEZ – “THE MONSTER OF THE ANDES”</h3>
+                         <p>Pembunuh berantai asal Kolombia yang diduga memiliki jumlah korban terbanyak dalam sejarah modern, beroperasi di Kolombia, Peru, dan Ekuador pada tahun 1970–1980.</p>
+                         <p>Ia tertangkap, diadili, dipenjara, dibebaskan, ditangkap lagi, dan akhirnya menghilang.</p>
+                         <h4>⭐ BIOGRAFI SINGKAT</h4>
+                         <ul>
+                             <li><strong>Nama:</strong> Pedro Alonso López</li>
+                             <li><strong>Lahir:</strong> 1948, Tolima, Kolombia</li>
+                             <li><strong>Julukan:</strong> Monster of the Andes</li>
+                             <li><strong>Pengakuan:</strong> 300+ korban</li>
+                             <li><strong>Status sekarang:</strong> Tidak diketahui sejak 2005</li>
+                         </ul>
+                         <h4>🕰️ KRONOLOGI LENGKAP + PENJELASAN</h4>
+                         <ol>
+                             <li><strong>Masa kecil penuh trauma & kekerasan (1948–1964)</strong>
+                                 <p>López lahir di daerah konflik Kolombia. Ia mengalami: Kemiskinan ekstrem, Lingkungan penuh kekerasan, Kekerasan fisik & pelecehan pada masa kecil, Tidak memiliki figur orang tua yang stabil.
+                                 <strong>Penjelasan:</strong> Kombinasi trauma masa kecil, lingkungan tidak aman, dan kurangnya dukungan sosial membentuk perilaku menyimpang.</p>
+                             </li>
+                             <li><strong>Lari dari rumah & mulai kriminalitas kecil (1965–1969)</strong>
+                                 <p>Masa ini menjadi awal terbentuknya identitas kriminal. Hukuman penjara tanpa rehabilitasi membuat perilakunya makin menyimpang.</p>
+                             </li>
+                             <li><strong>Perpindahan antar negara & awal kejahatan serius (akhir 1960-an–1970-an)</strong>
+                                 <p>Tahun 70-an di wilayah Andes, pencatatan warga dan sistem kepolisian masih sangat lemah, memudahkan López beroperasi.</p>
+                             </li>
+                             <li><strong>Puncak aktivitas kriminal (1978–1980)</strong>
+                                 <p>Kasusnya dianggap ekstrem karena jumlah korban yang sangat besar, motif yang konsisten, dan operasi lintas negara tanpa terdeteksi.</p>
+                             </li>
+                             <li><strong>Tertangkap di Ekuador (1980)</strong>
+                                 <p>Penangkapannya terjadi secara kebetulan oleh warga, bukan hasil investigasi panjang, menunjukkan lemahnya sistem keamanan saat itu.</p>
+                             </li>
+                             <li><strong>Pengakuan & pemeriksaan lokasi (1980)</strong>
+                                 <p>Pengakuannya konsisten karena cocok dengan temuan kepolisian dan hilangnya anak di wilayah Andes.</p>
+                             </li>
+                             <li><strong>Diadili & dihukum (1981–1994)</strong>
+                                 <p>Ekuador menjatuhkan hukuman maksimum 16 tahun (batas hukuman tertinggi saat itu), yang banyak dikritik dunia internasional.</p>
+                             </li>
+                             <li><strong>Bebas, lalu ditangkap lagi (1994–2002)</strong>
+                                 <p>Kurangnya data forensik dan metode penyelidikan modern di negara Andes membuat kasus baru sulit dibuktikan.</p>
+                             </li>
+                             <li><strong>Dinyatakan "tidak waras" & dipindah ke rumah sakit jiwa (2002–2005)</strong>
+                                 <p>Pengadilan Kolombia menyatakan López tidak stabil secara mental dan kemudian membebaskannya pada 2005.</p>
+                             </li>
+                             <li><strong>Menghilang setelah dibebaskan (2005–sekarang)</strong>
+                                 <p>Hingga kini, ia menjadi salah satu kriminal paling bersejarah yang “hilang” dari catatan resmi. Tidak ada bukti bahwa ia sudah meninggal.</p>
+                             </li>
+                         </ol>
+                         <h4>🔍 KENAPA KASUS PEDRO LÓPEZ MASIH DIBAHAS DUNIA?</h4>
+                         <ul>
+                             <li><strong>1. Jumlah korban terbanyak</strong> dalam sejarah modern.</li>
+                             <li><strong>2. Beroperasi di tiga negara.</strong></li>
+                             <li><strong>3. Sistem hukum yang lemah</strong> (hanya 16 tahun).</li>
+                             <li><strong>4. Hilang setelah dibebaskan.</strong></li>
+                         </ul>
+                     `
+                 },
+                 {
+                     id: 'agartha',
+                     name: 'AGARTHA - KERADAAN BAWAH TANAH LEGENDARIS',
+                     image: 'https://i1.sndcdn.com/artworks-iVy8Oq8hL5opu877-MdfN6g-t500x500.jpg',
+                     category: 'Konspirasi',
+                     genres: ['Mitos', 'Esoterik', 'Fantasi', 'Konspirasi'],
+                     tags: ['Bumi Berongga', 'Hollow Earth', 'Shambhala', 'Atlantis', 'Peradaban Kuno', 'Tibet'],
+                     description: `
+                         <img src="https://i1.sndcdn.com/artworks-iVy8Oq8hL5opu877-MdfN6g-t500x500.jpg" alt="Agartha" style="width: 150px; float: left; margin-right: 20px;">
+                         <h3>AGARTHA - KERADAAN BAWAH TANAH LEGENDARIS</h3>
+                         <p>Agartha adalah sebuah dunia bawah tanah legendaris yang dipercaya berada di dalam bumi, menurut berbagai mitologi, esoterik, dan tradisi spiritual Timur & Barat.</p>
+                         <p>Ia sering disebut sebagai:</p>
+                         <ul>
+                             <li>Kerajaan bawah tanah</li>
+                             <li>Dunia tersembunyi</li>
+                             <li>Pusat spiritual bumi</li>
+                             <li>Peradaban super maju</li>
+                         </ul>
+                         <p>Konsep Agartha terkenal dalam:</p>
+                         <ul>
+                             <li>Buddhisme Tibet</li>
+                             <li>Hindu</li>
+                             <li>Esoterik / occult barat</li>
+                             <li>Teori Hollow Earth</li>
+                             <li>Cerita kuno Asia Tengah</li>
+                         </ul>
+                         <h4>🟡 ASAL-USUL MITOS AGARTHA</h4>
+                         <ol>
+                             <li><strong>Buddhisme Tibet:</strong> Keyakinan tentang dunia tersembunyi bernama Shambhala, yang kemudian dihubungkan dengan Agartha oleh penulis Barat.</li>
+                             <li><strong>Mitologi Hindu:</strong> Cerita tentang Patala, dunia bawah yang indah dan sangat maju.</li>
+                             <li><strong>Kepercayaan Asia Tengah:</strong> Legenda tentang kerajaan tersembunyi yang dihuni makhluk spiritual.</li>
+                             <li><strong>Esoterik Barat (Abad 19–20):</strong> Penulis seperti Alexandre Saint-Yves d'Alveydre dan Blavatsky menggabungkan tradisi Timur menjadi konsep “Agartha”.</li>
+                         </ol>
+                         <h4>🟣 LOKASI AGARTHA (VERSI MITOS)</h4>
+                         <p>Beberapa teori menyebut Agartha berada di:</p>
+                         <ul>
+                             <li>Di dalam bumi (perut bumi)</li>
+                             <li>Melalui pintu masuk di kutub Utara & Selatan</li>
+                             <li>Di bawah Himalaya</li>
+                             <li>Di bawah gurun Gobi</li>
+                             <li>Di dalam jaringan terowongan bawah tanah raksasa</li>
+                         </ul>
+                         <h4>🟩 STRUKTUR DUNIA AGARTHA</h4>
+                         <p>Menurut mitos esoterik, Agartha bukan hanya satu kota, tapi satu kerajaan besar. Biasanya digambarkan punya:</p>
+                         <ul>
+                             <li><strong>Ibukota: Shambhala</strong> - Tempat paling suci, pusat pemerintahan dan spiritual.</li>
+                             <li><strong>Kota-kota bawah tanah lainnya:</strong> Telos, Posid, Rama, Shonshe.</li>
+                             <li><strong>Terowongan bawah tanah:</strong> Menghubungkan seluruh dunia (Himalaya, Amerika Selatan, Eropa Timur, Asia Tengah).</li>
+                         </ul>
+                         <h4>🟢 PENGHUNI AGARTHA</h4>
+                         <p>Dalam legenda, penghuninya adalah:</p>
+                         <ul>
+                             <li>Makhluk yang sangat maju, berumur panjang, bertubuh tinggi, cerdas secara spiritual.</li>
+                             <li>Menguasai teknologi energi bebas.</li>
+                             <li>Damai dan tidak suka perang.</li>
+                         </ul>
+                         <h4>🔵 TEKNOLOGI AGARTHA (VERSI MITOS)</h4>
+                         <p>Legenda menyebut Agartha memiliki teknologi:</p>
+                         <ul>
+                             <li>Anti-gravitasi</li>
+                             <li>Kristal energi</li>
+                             <li>Mesin tanpa bahan bakar</li>
+                             <li>Telepati</li>
+                         </ul>
+                         <br style="clear: both;">
+                         <h4>🟥 REALITA vs MITOS</h4>
+                         <p>📌 Hingga sekarang tidak ada bukti ilmiah bahwa Agartha benar-benar ada secara fisik.</p>
+                         <p>📌 Agartha lebih tepat disebut: <strong>mitos spiritual, lore metafisik, konsep simbolis</strong>, daripada tempat nyata.</p>
+                     `
+                 },
+                 {
+                     id: 'time-travel',
+                     name: 'TIME TRAVEL (PERJALANAN WAKTU) — FAKTA DAN MITOS',
+                     image: 'https://i.ytimg.com/vi/See1bsDoJ8I/maxresdefault.jpg',
+                     category: 'Keanehan',
+                     genres: ['Sci-Fi', 'Fisika', 'Paranormal', 'Teori'],
+                     tags: ['Waktu', 'Einstein', 'Relativitas', 'Wormhole', 'John Titor', 'Time Slip'],
+                     description: `
+                         <img src="https://i.ytimg.com/vi/See1bsDoJ8I/maxresdefault.jpg" alt="Time Travel" style="width: 150px; float: left; margin-right: 20px;">
+                         <h3>TIME TRAVEL (PERJALANAN WAKTU) — FAKTA DAN MITOS</h3>
+                         <p>Time travel (perjalanan waktu) adalah konsep berpindah ke masa depan atau masa lalu dengan kecepatan berbeda dari waktu normal.</p>
+                         <p>Secara garis besar, ada 2 versi:</p>
+                         <h4>1) Time Travel Ilmiah (Berdasarkan Sains)</h4>
+                         <p>Berdasarkan fisika Einstein:</p>
+                         <ul>
+                             <li><strong>Time travel ke masa depan = MUNGKIN</strong>
+                                 <p>Dibuktikan oleh Relativitas waktu → waktu berjalan lebih lambat bagi objek yang bergerak sangat cepat atau berada di gravitasi kuat. Astronot di ISS benar-benar mengalami waktu lebih lambat beberapa mikrodetik.</p>
+                                 <p>📌 <strong>Ini bukan teori. Ini terbukti dan terukur secara eksperimen (dilatasi waktu).</strong> Namun efeknya sangat kecil.</p>
+                             </li>
+                             <li><strong>Time travel ke masa lalu = MUNGKIN secara matematika, belum terbukti secara fisik</strong>
+                                 <p>Melibatkan konsep seperti Wormhole (lubang cacing), Closed timelike curves (CTC), dan Rotating black holes (Kerr black hole). Semuanya belum ditemukan, hanya model matematis.</p>
+                             </li>
+                         </ul>
+                         <h4>🕯 TIME TRAVEL PARANORMAL (Kejadian Misterius)</h4>
+                         <p>Ini mencakup:</p>
+                         <ul>
+                             <li>Time slip (orang merasa masuk ke masa lalu beberapa menit/jam).</li>
+                             <li>Portal waktu alami.</li>
+                             <li>Kisah traveler waktu misterius.</li>
+                         </ul>
+                         <p>Tidak bisa diuji secara ilmiah, tetapi sering dilaporkan.</p>
+         
+                         <h4>🟥 BUKTI TIME TRAVEL — FAKTA VS MITOS</h4>
+                         <ol>
+                             <li><strong>Efek Waktu Astronot:</strong> <strong style="color: var(--accent-color);">BUKTI ilmiah</strong>. Astronot perjalanan jauh mengalami time dilation. Contoh: Scott Kelly (NASA) lebih “muda” beberapa milidetik. 📌 Bukti time travel ke masa depan berskala kecil.</li>
+                             <li><strong>Pria pada Foto Charlie Chaplin Film (HP di tahun 1928):</strong> <strong style="color: var(--glitch-color1);">MITOS</strong>. Kemungkinan besar alat pendengaran kuno. 📌 Tidak dianggap bukti valid.</li>
+                             <li><strong>Time Slip “Liverpool Bold Street”:</strong> <strong style="color: var(--under-color);">PARANORMAL</strong>. Beberapa orang mengaku masuk toko modern, keluar ke era tahun 1950-an, lalu kembali tiba-tiba. 📌 Tidak bisa diuji.</li>
+                             <li><strong>John Titor (Traveler Waktu dari 2036):</strong> <strong style="color: var(--glitch-color1);">HOAX</strong>. Prediksi tidak terbukti. Dianggap cerita buatan. 📌 Tidak valid.</li>
+                             <li><strong>Eksperimen Partikel (Muon):</strong> <strong style="color: var(--accent-color);">BUKTI kecil</strong>. Partikel muon dapat bertahan lebih lama karena dilatasi waktu. 📌 Bukti ilmiah bahwa waktu bisa diperlambat.</li>
+                         </ol>
+         
+                         <h4>📌 JADI, APA YANG BENAR-BENAR ADA?</h4>
+                         <ul>
+                             <li><strong>Time travel ke MASA DEPAN:</strong> Terbukti secara ilmiah (relativitas Einstein) dan dialami astronot & partikel muon.</li>
+                             <li><strong>Time travel ke MASA LALU:</strong> Belum ada bukti nyata, hanya teori matematika.</li>
+                         </ul>
+                     `
+                 },
+                 {
+                     id: 'skinwalker',
+                     name: 'SKINWALKER – (NAVAJO)',
+                     image: 'https://img.itch.zone/aW1nLzY4MDE4MDAucG5n/original/YD8bDZ.png',
+                     category: 'Paranormal',
+                     genres: ['Horor', 'Mitos', 'Urban Legend', 'Native American'],
+                     tags: ['Navajo', 'Shapeshifter', 'Sihir Hitam', 'Skinwalker Ranch', 'Entitas'],
+                     description: `
+                         <img src="https://img.itch.zone/aW1nLzY4MDE4MDAucG5n/original/YD8bDZ.png" alt="Skinwalker" style="width: 150px; float: left; margin-right: 20px;">
+                         <h3>SKINWALKER – PENYIHIR BERUBAH BENTUK (NAVAJO)</h3>
+                         <p>Skinwalker adalah makhluk dalam legenda suku asli Amerika **(Navajo)** yang digambarkan sebagai penyihir jahat (witch/shaman) yang bisa **berubah bentuk (shapeshifter)** menjadi hewan, manusia, atau wujud campuran.</p>
+                         <p>Dalam bahasa Navajo, disebut **“yee naaldlooshii”** yang artinya: “Ia yang berjalan dengan empat kaki.”</p>
+                         <p>Skinwalker bukan sekadar hantu; dia adalah makhluk fisik, bukan roh.</p>
+         
+                         <h4>🧿 ASAL-USUL LEGENDARIS</h4>
+                         <p>Menurut kepercayaan Navajo, ada penyihir spiritual kuat (medicine men) yang memilih **“jalan gelap”** dan melakukan ritual terlarang. Ritual ini memberikan kemampuan transformasi, namun dengan harga luar biasa:</p>
+                         <ul>
+                             <li>❗ Mereka harus melakukan **tindakan tidak manusiawi**.</li>
+                             <li>❗ Kehilangan jiwa dan moral sepenuhnya.</li>
+                         </ul>
+                         <p>Sejak itu, mereka tidak lagi manusia.</p>
+         
+                         <h4>👤➡🐺 KEMAMPUAN SKINWALKER</h4>
+                         <p>Kemampuan yang paling sering dilaporkan dari legenda dan fenomena modern:</p>
+                         <ol>
+                             <li><strong>Shapeshifting (Berubah Bentuk):</strong>
+                                 <p>Dapat berubah menjadi serigala, anjing padang gurun, burung gagak/hantu, coyote, atau **hewan campuran yang tampak “salah” dan tidak normal** (misalnya, hewan dengan mata atau tangan manusia).</p>
+                             </li>
+                             <li><strong>Meniru Suara (Voice Mimicry):</strong>
+                                 <p>Salah satu ciri terseram: **Meniru suara manusia** (memanggil nama seseorang) atau suara anak kecil/orang yang dikenal untuk memancing seseorang keluar.</p>
+                             </li>
+                             <li><strong>Lari Sangat Cepat:</strong>
+                                 <p>Dilaporkan berlari secepat mobil (80–100 km/jam) atau bergerak zig-zag tanpa kelelahan.</p>
+                             </li>
+                             <li><strong>Tidak Takut Senjata:</strong>
+                                 <p>Banyak laporan bahwa entitas ini ditembak namun **tidak mati** atau lukanya sembuh cepat. Gerakannya sering digambarkan "patah-patah" seperti tidak alami.</p>
+                             </li>
+                             <li><strong>Bau Tidak Normal:</strong>
+                                 <p>Sering digambarkan berbau busuk, bau daging busuk, atau bau hewan liar bercampur tanah.</p>
+                             </li>
+                         </ol>
+                         
+                         <h4>📍 TEMPAT PALING TERKENAL: SKINWALKER RANCH</h4>
+                         <p>Ini adalah salah satu lokasi paranormal paling diteliti di dunia (Utah, AS). Fenomena di sana mencakup:</p>
+                         <ul>
+                             <li>Makhluk besar dengan mata merah.</li>
+                             <li>Hewan ternak dimutilasi secara bersih tanpa darah.</li>
+                             <li>Cahaya aneh dan **portal/bola energi** di langit.</li>
+                             <li>Entitas yang “tidak mempan peluru.”</li>
+                         </ul>
+                         
+                         <h4>🧠 PENJELASAN SAINS VS PARANORMAL</h4>
+                         <ul>
+                             <li><strong>Sains:</strong> Tidak memiliki bukti fisik. Teori rasional mencakup salah identifikasi hewan, halusinasi, atau hoax internet.</li>
+                             <li><strong>Paranormal:</strong> Skinwalker dianggap sebagai **entitas transdimensi** atau makhluk **“fisik spiritual”** yang berada di antara dunia fisik dan spiritual, terkait dengan sihir kuno.</li>
+                         </ul>
+                         <br style="clear: both;">
+                         <h4>🟥 YANG PALING MENGERIKAN DARI SKINWALKER</h4>
+                         <p>Skinwalker sangat ditakuti karena:</p>
+                         <ul>
+                             <li>❗ Mereka **meniru suara manusia** dan memanipulasi.</li>
+                             <li>❗ Mereka sadar, **cerdas**, dan mengintai dari kejauhan.</li>
+                             <li>❗ Bentuk mereka **setengah manusia setengah hewan** dan terlihat melanggar biomekanika tubuh.</li>
+                         </ul>
+                     `
+                 }
+             ];
+             
+             // --- 2. Halaman Konten ---
+             const pages = {
+                 home: `
+                     <div class="home-page page-section">
+                         <h1 class="main-title">UNDERWORLD</h1>
+                         <p class="subtitle">Sisi lain, dunia yang tak pernah dilihat</p>
+         
+                         <section class="description-section">
+                             <h2>Deskripsi Underworld</h2>
+                             <p>Website ini adalah gerbang Anda ke **informasi gelap** dan pengetahuan yang sengaja disembunyikan. Ini membahas sisi lain, informasi yang tak pernah ditemukan sebelumnya, dan keanehan. Semua genre, dari horor kosmik, konspirasi, hingga fiksi ilmiah, berkumpul di sini. Bersiaplah untuk melampaui ekspetasi.</p>
+                         </section>
+         
+                         <div class="glitch-effect">A N O M A L Y</div>
+                     </div>
+                 `,
+                 about: `
+                     <div class="about-page page-section">
+                         <h2>About (Tujuan & Tentang Website)</h2>
+                         <p>Website ini didirikan dengan satu tujuan: **mengungkapkan yang tersembunyi**. Kami bukan sekadar arsip; kami adalah portal. Underworld didedikasikan untuk mendokumentasikan semua informasi yang dianggap "di bawah" standar (under expectation) norma masyarakat—fakta yang tak nyaman, kebenaran yang tak populer, dan anomali yang diabaikan. Ini adalah ruang bagi mereka yang mencari sisi lain dari kebenasan.</p>
+                         <p>Kami menyajikan konten dari berbagai genre, mencakup sejarah alternatif, fenomena paranormal, teknologi terlarang, dan spekulasi esoteris. Selamat datang di kedalaman.</p>
+                     </div>
+                 `,
+                 category: (title) => {
+                     const filteredItems = dataUnderworld.filter(item => item.category === title);
+                     let content = `
+                         <div class="category-page page-section">
+                             <h2>Kategori: ${title}</h2>
+                             <p>Menampilkan seluruh informasi yang berkaitan dengan **${title}**:</p>
+                             <div class="results-grid">
+                     `;
+                     if (filteredItems.length > 0) {
+                         filteredItems.forEach(item => {
+                             content += `
+                                 <div class="search-result-card" data-id="${item.id}">
+                                     <img src="${item.image}" alt="${item.name}">
+                                     <h4>${item.name}</h4>
+                                     <p style="font-size:0.9em; color:var(--under-color); margin-top:5px;">Kategori: ${item.category}</p>
+                                 </div>
+                             `;
+                         });
+                     } else {
+                         content += `<p style="color:var(--glitch-color1);">Tidak ada informasi terarsip di kategori ini saat ini.</p>`;
+                     }
+                     content += `</div></div>`;
+                     return content;
+                 },
+                 feedback: `
+                     <div class="feedback-page page-section">
+                         <h2>Feedback</h2>
+                         <p>Berikan masukan, temuan, atau anomali baru Anda kepada kami. Kami akan meninjau dan mungkin memasukkannya ke dalam arsip Underworld.</p>
+                         <form>
+                             <textarea placeholder="Tuliskan pesan Anda di sini..." rows="5" style="width:100%; padding:10px; background:#222; color:var(--text-color); border: 1px solid var(--under-color);"></textarea><br>
+                             <button class="submit-search-btn" type="submit" style="margin-top: 15px;">Kirim Feedback</button>
+                         </form>
+                     </div>
+                 `,
+                 searchResults: (results, query) => {
+                     let content = `
+                         <div class="results-page page-section">
+                             <h2>Hasil Pencarian untuk: "${query}"</h2>
+                             <p>Ditemukan **${results.length}** informasi yang sesuai:</p>
+                             <div class="results-grid">
+                     `;
+                     results.forEach(item => {
+                         content += `
+                             <div class="search-result-card" data-id="${item.id}">
+                                 <img src="${item.image}" alt="${item.name}">
+                                 <h4>${item.name}</h4>
+                                 <p style="font-size:0.9em; color:var(--under-color); margin-top:5px;">Kategori: ${item.category}</p>
+                             </div>
+                         `;
+                     });
+                     content += `</div></div>`;
+                     return content;
+                 },
+                 notFound: (query) => `
+                     <div class="error-page page-section" style="text-align: center;">
+                         <h2 style="color: var(--glitch-color1);">[404 NOT FOUND]</h2>
+                         <p>Informasi dengan kriteria **"${query}"** tidak ditemukan di Underworld. Itu **Tidak Ada** (atau belum terungkap).</p>
+                         <div class="glitch-effect" style="font-size: 2em; margin-top: 30px;">NULL DATA</div>
+                     </div>
+                 `
+             };
+         
+             // --- 3. Fungsi Transisi dan Navigasi ---
+             const loadPage = (pageName, data = null) => {
+                 mainNav.classList.add('loading');
+                 
+                 setTimeout(() => {
+                     let contentHTML = '';
+                     
+                     if (pageName === 'home') {
+                         contentHTML = pages.home;
+                     } else if (pageName === 'about') {
+                         contentHTML = pages.about;
+                     } else if (pageName === 'category') {
+                         contentHTML = pages.category(data.title);
+                     } else if (pageName === 'feedback') {
+                         contentHTML = pages.feedback;
+                     } else if (pageName === 'searchResults') {
+                         if (data.results && data.results.length > 0) {
+                             contentHTML = pages.searchResults(data.results, data.query);
+                         } else {
+                             contentHTML = pages.notFound(data.query);
+                         }
+                     }
+         
+                     mainContent.innerHTML = contentHTML;
+                     
+                     // Tambahkan listener untuk kartu hasil pencarian
+                     document.querySelectorAll('.search-result-card').forEach(card => {
+                         card.addEventListener('click', (e) => {
+                             const id = e.currentTarget.getAttribute('data-id');
+                             showDetail(id);
+                         });
+                     });
+         
+                     mainNav.classList.remove('loading');
+                     mainNav.classList.remove('open');
+                     navToggle.classList.remove('is-active');
+                     
+                 }, 800);
+             };
+             
+             // --- 4. Fungsi Detail Overlay ---
+             const showDetail = (itemId) => {
+                 const item = dataUnderworld.find(d => d.id === itemId);
+                 if (item) {
+                     // Isi konten detail
+                     detailContent.innerHTML = item.description + `<span class="close-btn" id="closeDetail">&times;</span>`;
+                     
+                     // Re-attach listener closeDetail
+                     // Pastikan ID closeDetail sudah ada setelah konten di-render
+                     const newCloseDetailBtn = detailContent.querySelector('#closeDetail');
+                     if (newCloseDetailBtn) {
+                         newCloseDetailBtn.addEventListener('click', hideDetail);
+                     } else {
+                         // Jika tidak ada, tambahkan lagi (fallback)
+                         detailContent.innerHTML += `<span class="close-btn" id="closeDetail">&times;</span>`;
+                         document.getElementById('closeDetail').addEventListener('click', hideDetail);
+                     }
+         
+                     // Tampilkan overlay
+                     detailOverlay.classList.add('active');
+                     document.body.style.overflow = 'hidden'; // Nonaktifkan scroll body
+                 }
+             };
+             
+             const hideDetail = () => {
+                 detailOverlay.classList.remove('active');
+                 document.body.style.overflow = 'auto';
+             };
+             
+             // Listener untuk menutup detail (sekali pasang saat DOM load)
+             // Hapus listener lama jika ada dan pasang ulang pada elemen induk yang statis
+             const staticCloseDetailBtn = document.getElementById('closeDetail');
+             if (staticCloseDetailBtn) {
+                  staticCloseDetailBtn.removeEventListener('click', hideDetail); // Hapus jika sudah ada (mencegah duplikasi)
+                  staticCloseDetailBtn.addEventListener('click', hideDetail);
+             }
+         
+             detailOverlay.addEventListener('click', (e) => {
+                 if (e.target === detailOverlay) {
+                     hideDetail();
+                 }
+             });
+         
+             // --- 5. Listener Navigasi ---
+             document.querySelectorAll('[data-page]').forEach(link => {
+                 link.addEventListener('click', (e) => {
+                     e.preventDefault();
+                     const pageName = e.target.getAttribute('data-page');
+                     loadPage(pageName);
+                 });
+             });
+         
+             document.querySelectorAll('[data-category]').forEach(link => {
+                 link.addEventListener('click', (e) => {
+                     e.preventDefault();
+                     const categoryName = e.target.getAttribute('data-category');
+                     loadPage('category', { title: categoryName });
+                 });
+             });
+         
+             // Kontrol Menu Navigasi
+             navToggle.addEventListener('click', () => {
+                 mainNav.classList.toggle('open');
+                 navToggle.classList.toggle('is-active'); 
+             });
+         
+             // Kontrol Menu Pencarian
+             searchButton.addEventListener('click', () => {
+                 searchOverlay.classList.add('active');
+             });
+         
+             closeSearch.addEventListener('click', () => {
+                 searchOverlay.classList.remove('active');
+             });
+         
+             searchOverlay.addEventListener('click', (event) => {
+                 if (event.target === searchOverlay) {
+                     searchOverlay.classList.remove('active');
+                 }
+             });
+         
+             // --- 6. Logika Pencarian ---
+             searchForm.addEventListener('submit', (event) => {
+                 event.preventDefault();
+         
+                 const searchText = document.getElementById('searchText').value.trim().toLowerCase();
+                 const categoryFilter = document.getElementById('categoryFilter').value;
+                 const genreFilter = document.getElementById('genreFilter').value.trim().toLowerCase();
+                 const tagFilter = document.getElementById('tagFilter').value.trim().toLowerCase();
+                 
+                 let results = [];
+                 let queryDisplay = '';
+         
+                 if (searchText) {
+                     // 1. Pencarian Berdasarkan Nama (Prioritas Utama)
+                     results = dataUnderworld.filter(item => item.name.toLowerCase().includes(searchText));
+                     queryDisplay = searchText;
+                 } else if (categoryFilter || genreFilter || tagFilter) {
+                     // 2. Pencarian Berdasarkan Filter
+                     results = dataUnderworld.filter(item => {
+                         const categoryMatch = categoryFilter ? item.category === categoryFilter : true;
+                         const genreMatch = genreFilter ? item.genres.some(g => g.toLowerCase().includes(genreFilter)) : true;
+                         const tagMatch = tagFilter ? item.tags.some(t => t.toLowerCase().includes(tagFilter)) : true;
+                         return categoryMatch && genreMatch && tagMatch;
+                     });
+         
+                     // Tampilkan kueri filter yang paling spesifik
+                     if (categoryFilter) queryDisplay += `Kategori: ${categoryFilter}`;
+                     if (genreFilter) queryDisplay += (queryDisplay ? ', ' : '') + `Genre: ${genreFilter}`;
+                     if (tagFilter) queryDisplay += (queryDisplay ? ', ' : '') + `Tag: ${tagFilter}`;
+                     
+                 } else {
+                     alert("Masukkan setidaknya satu kriteria pencarian.");
+                     return;
+                 }
+         
+                 searchOverlay.classList.remove('active');
+         
+                 // Tampilkan hasil
+                 if (results.length > 0) {
+                     loadPage('searchResults', { results: results, query: queryDisplay || 'Filter Kustom' });
+                 } else {
+                     loadPage('searchResults', { query: queryDisplay || 'Filter Kustom', results: [] });
+                 }
+             });
+         
+             // Muat halaman Home saat pertama kali dimuat
+             loadPage('home');
+         });
+      </script>
+   </body>
+</html>
